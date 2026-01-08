@@ -1,18 +1,19 @@
 {
-  "name": "studentapp",
+  "name": "student-management-microservices",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Microservices architecture for student management application",
   "scripts": {
-    "start": "node index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "concurrently \"npm run auth-dev\" \"npm run student-dev\" \"npm run course-dev\" \"npm run gateway-dev\"",
+    "auth-dev": "cd auth-service && npm run dev",
+    "student-dev": "cd student-service && npm run dev",
+    "course-dev": "cd course-service && npm run dev",
+    "gateway-dev": "cd api-gateway && npm run dev",
+    "setup": "npm install && cd auth-service && npm install && cd ../student-service && npm install && cd ../course-service && npm install && cd ../api-gateway && npm install"
   },
-  "keywords": [],
+  "devDependencies": {
+    "concurrently": "^8.2.0"
+  },
+  "keywords": ["microservices", "student", "management", "education"],
   "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "body-parser": "^2.2.0",
-    "express": "^5.1.0",
-    "mongoose": "^8.19.1"
-  }
+  "license": "ISC"
 }

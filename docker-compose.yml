@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  auth-service:
+    build:
+      context: ./auth-service
+      dockerfile: Dockerfile
+    container_name: auth_service
+    ports:
+      - "4000:4000"
+    environment:
+      - MONGODB_URI=mongodb+srv://vsnesaragi2019_db_user:2NduxCSLK3b1aswE@cluster0.zn0ysbi.mongodb.net/studentDB?appName=Cluster0
+      - JWT_SECRET=student_management_secret_key
+    networks:
+      - student_network
+
+  student-service:
+    build:
+      context: ./student-service
+      dockerfile: Dockerfile
+    container_name: student_service
+    ports:
+      - "4001:4001"
+    environment:
+      - MONGODB_URI=mongodb+srv://vsnesaragi2019_db_user:2NduxCSLK3b1aswE@cluster0.zn0ysbi.mongodb.net/studentDB?appName=Cluster0
+    networks:
+      - student_network
+
+  course-service:
+    build:
+      context: ./course-service
+      dockerfile: Dockerfile
+    container_name: course_service
+    ports:
+      - "4002:4002"
+    environment:
+      - MONGODB_URI=mongodb+srv://vsnesaragi2019_db_user:2NduxCSLK3b1aswE@cluster0.zn0ysbi.mongodb.net/studentDB?appName=Cluster0
+    networks:
+      - student_network
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: ./api-gateway/Dockerfile
+    container_name: api_gateway
+    ports:
+      - "5000:5000"
+    environment:
+      - AUTH_SERVICE_URL=http://auth-service:4000
+      - STUDENT_SERVICE_URL=http://student-service:4001
+      - COURSE_SERVICE_URL=http://course-service:4002
+    depends_on:
+      - auth-service
+      - student-service
+      - course-service
+    networks:
+      - student_network
+
+networks:
+  student_network:
+    driver: bridge

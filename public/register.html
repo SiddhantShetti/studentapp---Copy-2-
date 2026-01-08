@@ -29,30 +29,5 @@
   </div>
 
   <script src="/js/script.js"></script>
-  <script>
-    const form = document.getElementById('register-form');
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const formData = new FormData(form);
-      const data = {
-        name: formData.get('name'),
-        email: formData.get('email'),
-        password: formData.get('password')
-      };
-
-      const res = await fetch('/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-
-      if (res.ok) {
-       window.location.href = 'register-courses.html?email=' + encodeURIComponent(data.email);
-      } else {
-        const text = await res.text();
-        alert(text);
-      }
-    });
-  </script>
 </body>
 </html>

@@ -9,56 +9,9 @@
   <div class="container">
     <h2>Select Courses</h2>
     
-    <form id="courses-form">
-      <div class="checkbox-group">
-        <div class="checkbox-item">
-          <input type="checkbox" name="courses" value="Web Development"> 
-          <span>Web Development</span>
-        </div>
-        <div class="checkbox-item">
-          <input type="checkbox" name="courses" value="Data Science"> 
-          <span>Data Science</span>
-        </div>
-        <div class="checkbox-item">
-          <input type="checkbox" name="courses" value="Machine Learning"> 
-          <span>Machine Learning</span>
-        </div>
-        <div class="checkbox-item">
-          <input type="checkbox" name="courses" value="Cloud Computing"> 
-          <span>Cloud Computing</span>
-        </div>
-        <div class="checkbox-item">
-          <input type="checkbox" name="courses" value="Mobile App Development"> 
-          <span>Mobile App Development</span>
-        </div>
-        <div class="checkbox-item">
-          <input type="checkbox" name="courses" value="Cyber Security"> 
-          <span>Cyber Security</span>
-        </div>
-        <div class="checkbox-item">
-          <input type="checkbox" name="courses" value="Artificial Intelligence"> 
-          <span>Artificial Intelligence</span>
-        </div>
-        <div class="checkbox-item">
-          <input type="checkbox" name="courses" value="Database Management"> 
-          <span>Database Management</span>
-        </div>
-        <div class="checkbox-item">
-          <input type="checkbox" name="courses" value="Computer Networks"> 
-          <span>Computer Networks</span>
-        </div>
-        <div class="checkbox-item">
-          <input type="checkbox" name="courses" value="Software Engineering"> 
-          <span>Software Engineering</span>
-        </div>
-        <div class="checkbox-item">
-          <input type="checkbox" name="courses" value="Operating Systems"> 
-          <span>Operating Systems</span>
-        </div>
-        <div class="checkbox-item">
-          <input type="checkbox" name="courses" value="Digital Marketing"> 
-          <span>Digital Marketing</span>
-        </div>
+    <form id="course-form">
+      <div id="courses-list">
+        <!-- Courses will be loaded dynamically -->
       </div>
       <button type="submit">Register Courses</button>
     </form>
@@ -68,31 +21,35 @@
 
   <script src="/js/script.js"></script>
   <script>
-    const form = document.getElementById('courses-form');
-    const email = new URLSearchParams(window.location.search).get('email');
-    
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const selectedCourses = Array.from(form.courses)
-        .filter(c => c.checked)
-        .map(c => c.value);
-
-      if (selectedCourses.length === 0) {
-        alert('Please select at least one course');
-        return;
-      }
-
-      const res = await fetch('/register-courses', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ email, courses: selectedCourses })
-      });
-
-      if (res.ok) {
-        window.location.href = 'courses.html?email=' + encodeURIComponent(email);
-      } else {
-        const text = await res.text();
-        alert(text);
+    // Load available courses from the API
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/courses');
+        if (response.ok) {
+          const data = await response.json();
+          const coursesList = document.getElementById('courses-list');
+          
+          console.log('Courses loaded:', data); // Debug log
+          
+          if (data.courses && data.courses.length > 0) {
+            data.courses.forEach(course => {
+              const courseDiv = document.createElement('div');
+              courseDiv.className = 'checkbox-item';
+              courseDiv.innerHTML = `
+                <input type="checkbox" name="courses" value="${course.courseName}" id="course-${course._id}"> 
+                <label for="course-${course._id}">${course.courseName} - ${course.teacher} (${course.credits} credits)</label>
+              `;
+              coursesList.appendChild(courseDiv);
+            });
+          } else {
+            coursesList.innerHTML = '<p>No courses available at the moment.</p>';
+          }
+        } else {
+          document.getElementById('courses-list').innerHTML = '<p>Failed to load courses.</p>';
+        }
+      } catch (error) {
+        console.error('Error loading courses:', error);
+        document.getElementById('courses-list').innerHTML = '<p>Error loading courses.</p>';
       }
     });
   </script>
