@@ -10,6 +10,9 @@
     "gateway-dev": "cd api-gateway && npm run dev",
     "setup": "npm install && cd auth-service && npm install && cd ../student-service && npm install && cd ../course-service && npm install && cd ../api-gateway && npm install"
   },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
   "devDependencies": {
     "concurrently": "^8.2.0"
   },
